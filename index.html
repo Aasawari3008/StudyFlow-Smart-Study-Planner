@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>StudyFlow | Smart Study Planner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F6F3FC;
+            color: #29213D;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #21183D;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #C9B9E9;
+            font-size: 11px;
+            margin-bottom: 40px;
+        }
+
+        .menu a {
+            display: block;
+            color: #E6DDF5;
+            text-decoration: none;
+            padding: 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+        }
+
+        .menu a.active,
+        .menu a:hover {
+            background: #7552B8;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .welcome {
+            background: linear-gradient(
+                120deg, #6842A5, #A17AD8
+            );
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #F0E9FA;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(190px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px
+                rgba(50, 30, 80, 0.06);
+        }
+
+        .card h3 {
+            color: #74628D;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #7046AC;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .main {
+                padding: 20px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">StudyFlow ✦</div>
+
+        <div class="tagline">
+            YOUR PERSONAL ACADEMIC COMPANION
+        </div>
+
+        
+<nav class="menu">
+    <a href="/">Dashboard</a>
+    <a href="/subjects">My Subjects</a>
+    <a href="/tasks">My Tasks</a>
+    <a href="/schedule">Study Schedule</a>
+    <a href="/reports">Progress & Reports</a>
+</nav>
+
+
+    </aside>
+
+
+    <main class="main">
+
+        <section class="welcome">
+
+            <h1>Welcome to StudyFlow! 💜</h1>
+
+            <p>
+                Plan smarter, study better and
+                achieve your academic goals.
+            </p>
+
+        </section>
+
+
+        <h2 class="section-title">
+            Your Academic Dashboard
+        </h2>
+
+ <section class="cards">
+
+    <div class="card">
+        <h3>Total Subjects</h3>
+        <p>{{ total_subjects }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Total Tasks</h3>
+        <p>{{ total_tasks }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Completed Tasks</h3>
+        <p>{{ completed_tasks }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Pending Tasks</h3>
+        <p>{{ pending_tasks }}</p>
+    </div>
+
+</section> 
+    </main>
+
+</body>
+
+</html>

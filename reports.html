@@ -1,0 +1,596 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress & Reports | StudyFlow</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f3ff;
+            color: #30234a;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #5425a8;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 9px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #754bd0;
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 35px;
+        }
+
+        h1 {
+            color: #5425a8;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px #ddd6f0;
+            margin-bottom: 22px;
+        }
+
+        .stat {
+            font-size: 30px;
+            font-weight: bold;
+            color: #673ab7;
+            margin: 12px 0 5px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+
+        .progress-bg {
+            height: 13px;
+            background: #e8e0f7;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #754bd0;
+            border-radius: 20px;
+        }
+
+        .subject {
+            margin: 22px 0;
+        }
+
+        .task {
+            padding: 13px;
+            background: #faf8ff;
+            border-radius: 9px;
+            margin: 10px 0;
+        }
+
+        .empty {
+            color: #777;
+            padding: 12px 0;
+        }
+
+        .overdue {
+            color: #c0392b;
+        }
+
+        .green {
+            color: #218838;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>StudyFlow</h2>
+
+    <a href="/">Dashboard</a>
+    <a href="/subjects">My Subjects</a>
+    <a href="/tasks">My Tasks</a>
+    <a href="/schedule">Study Schedule</a>
+    <a href="/reports" class="active">Progress & Reports</a>
+</div>
+
+<div class="main">
+
+    <h1>Progress & Reports</h1>
+    <p>Track your academic progress and study performance.</p>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Subjects</h3>
+            <div class="stat">{{ report.total_subjects }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Tasks</h3>
+            <div class="stat">{{ report.total_tasks }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Completed Tasks</h3>
+            <div class="stat green">{{ report.completed_count }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Pending Tasks</h3>
+            <div class="stat">{{ report.pending_count }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Overdue Tasks</h3>
+            <div class="stat overdue">{{ report.overdue_count }}</div>
+        </div>
+
+    </div>
+
+    <!-- OVERALL PROGRESS -->
+
+    <div class="card">
+
+        <h2>Overall Completion Progress</h2>
+
+        <div class="stat">
+            {{ report.completion_percentage }}%
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress-fill"
+                 style="width: {{ report.completion_percentage }}%;">
+            </div>
+        </div>
+
+        <p>
+            {{ report.completed_count }} out of
+            {{ report.total_tasks }} tasks completed.
+        </p>
+
+    </div>
+
+    <!-- SUBJECT WISE PROGRESS -->
+
+    <div class="card">
+
+        <h2>Subject-Wise Progress</h2>
+
+        {% for subject in report.subject_summary %}
+
+        <div class="subject">
+
+            <h3>{{ subject.name }}</h3>
+
+            <p>
+                {{ subject.completed }} completed out of
+                {{ subject.total }} tasks
+            </p>
+
+            <strong>{{ subject.percentage }}%</strong>
+
+            <div class="progress-bg">
+                <div class="progress-fill"
+                     style="width: {{ subject.percentage }}%;">
+                </div>
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="empty">No subjects added yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- COMPLETED TASKS -->
+
+    <div class="card">
+
+        <h2>Completed Tasks</h2>
+
+        {% for task in report.completed_tasks %}
+            <div class="task">
+                <span class="green">✓</span>
+                {{ task.title }}
+            </div>
+        {% else %}
+            <p class="empty">No completed tasks yet.</p>
+        {% endfor %}
+
+    </div>
+
+    <!-- PENDING TASKS -->
+
+    <div class="card">
+
+        <h2>Pending Tasks</h2>
+
+        {% for task in report.pending_tasks %}
+            <div class="task">
+                {{ task.title }}
+                <br>
+                <small>Deadline: {{ task.deadline }}</small>
+            </div>
+        {% else %}
+            <p class="empty">No pending tasks.</p>
+        {% endfor %}
+
+    </div>
+
+    <!-- OVERDUE TASKS -->
+
+    <div class="card">
+
+        <h2 class="overdue">Overdue Tasks</h2>
+
+        {% for task in report.overdue_tasks %}
+            <div class="task">
+                <strong>{{ task.title }}</strong>
+                <br>
+                <small>Deadline: {{ task.deadline }}</small>
+            </div>
+        {% else %}
+            <p class="empty">No overdue tasks. Great work!</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress & Reports | StudyFlow</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f3ff;
+            color: #30234a;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #5425a8;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 9px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #754bd0;
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 35px;
+        }
+
+        h1 {
+            color: #5425a8;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px #ddd6f0;
+            margin-bottom: 22px;
+        }
+
+        .stat {
+            font-size: 30px;
+            font-weight: bold;
+            color: #673ab7;
+            margin: 12px 0 5px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+
+        .progress-bg {
+            height: 13px;
+            background: #e8e0f7;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #754bd0;
+            border-radius: 20px;
+        }
+
+        .subject {
+            margin: 22px 0;
+        }
+
+        .task {
+            padding: 13px;
+            background: #faf8ff;
+            border-radius: 9px;
+            margin: 10px 0;
+        }
+
+        .empty {
+            color: #777;
+            padding: 12px 0;
+        }
+
+        .overdue {
+            color: #c0392b;
+        }
+
+        .green {
+            color: #218838;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>StudyFlow</h2>
+
+    <a href="/">Dashboard</a>
+    <a href="/subjects">My Subjects</a>
+    <a href="/tasks">My Tasks</a>
+    <a href="/schedule">Study Schedule</a>
+    <a href="/reports" class="active">Progress & Reports</a>
+</div>
+
+<div class="main">
+
+    <h1>Progress & Reports</h1>
+    <p>Track your academic progress and study performance.</p>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Subjects</h3>
+            <div class="stat">{{ report.total_subjects }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Tasks</h3>
+            <div class="stat">{{ report.total_tasks }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Completed Tasks</h3>
+            <div class="stat green">{{ report.completed_count }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Pending Tasks</h3>
+            <div class="stat">{{ report.pending_count }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Overdue Tasks</h3>
+            <div class="stat overdue">{{ report.overdue_count }}</div>
+        </div>
+
+    </div>
+
+    <!-- OVERALL PROGRESS -->
+
+    <div class="card">
+
+        <h2>Overall Completion Progress</h2>
+
+        <div class="stat">
+            {{ report.completion_percentage }}%
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress-fill"
+                 style="width: {{ report.completion_percentage }}%;">
+            </div>
+        </div>
+
+        <p>
+            {{ report.completed_count }} out of
+            {{ report.total_tasks }} tasks completed.
+        </p>
+
+    </div>
+
+    <!-- SUBJECT WISE PROGRESS -->
+
+    <div class="card">
+
+        <h2>Subject-Wise Progress</h2>
+
+        {% for subject in report.subject_summary %}
+
+        <div class="subject">
+
+            <h3>{{ subject.name }}</h3>
+
+            <p>
+                {{ subject.completed }} completed out of
+                {{ subject.total }} tasks
+            </p>
+
+            <strong>{{ subject.percentage }}%</strong>
+
+            <div class="progress-bg">
+                <div class="progress-fill"
+                     style="width: {{ subject.percentage }}%;">
+                </div>
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="empty">No subjects added yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- COMPLETED TASKS -->
+
+    <div class="card">
+
+        <h2>Completed Tasks</h2>
+
+        {% for task in report.completed_tasks %}
+            <div class="task">
+                <span class="green">✓</span>
+                {{ task.title }}
+            </div>
+        {% else %}
+            <p class="empty">No completed tasks yet.</p>
+        {% endfor %}
+
+    </div>
+
+    <!-- PENDING TASKS -->
+
+    <div class="card">
+
+        <h2>Pending Tasks</h2>
+
+        {% for task in report.pending_tasks %}
+            <div class="task">
+                {{ task.title }}
+                <br>
+                <small>Deadline: {{ task.deadline }}</small>
+            </div>
+        {% else %}
+            <p class="empty">No pending tasks.</p>
+        {% endfor %}
+
+    </div>
+
+    <!-- OVERDUE TASKS -->
+
+    <div class="card">
+
+        <h2 class="overdue">Overdue Tasks</h2>
+
+        {% for task in report.overdue_tasks %}
+            <div class="task">
+                <strong>{{ task.title }}</strong>
+                <br>
+                <small>Deadline: {{ task.deadline }}</small>
+            </div>
+        {% else %}
+            <p class="empty">No overdue tasks. Great work!</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

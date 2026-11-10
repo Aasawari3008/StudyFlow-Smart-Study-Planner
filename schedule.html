@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Schedule | StudyFlow</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f3ff;
+            color: #292344;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #5425a8;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 9px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #754bd0;
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 35px;
+        }
+
+        h1 {
+            color: #5425a8;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+            box-shadow: 0 3px 15px #ddd6f0;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #c9b9e9;
+            border-radius: 8px;
+            width: 220px;
+            margin-right: 10px;
+        }
+
+        button {
+            background: #673ab7;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4b2492;
+        }
+
+        .task {
+            border-left: 5px solid #754bd0;
+            background: #faf8ff;
+            padding: 17px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .warning {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #218838;
+        }
+
+        .message {
+            background: #eee5ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>StudyFlow</h2>
+
+    <a href="/">Dashboard</a>
+    <a href="/subjects">My Subjects</a>
+    <a href="/tasks">My Tasks</a>
+    <a href="/schedule" class="active">Study Schedule</a>
+    <a href="/reports">Progress & Reports</a>
+</div>
+
+<div class="main">
+
+    <h1>My Study Schedule</h1>
+    <p>Generate a personalized study plan based on task priority.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Generate Your Schedule</h2>
+
+        <form method="POST" action="/schedule">
+            <label>Available study hours:</label>
+            <br><br>
+
+            <input
+                type="number"
+                name="available_hours"
+                min="0.1"
+                step="0.1"
+                placeholder="Example: 5"
+                value="{{ available_hours }}"
+                required
+            >
+
+            <button type="submit">Generate Schedule</button>
+        </form>
+    </div>
+
+    {% if schedule %}
+    <div class="card">
+
+        <h2>Your Priority-Based Schedule</h2>
+
+        <p>Total pending tasks: <strong>{{ total_pending }}</strong></p>
+
+        {% for task in schedule %}
+        <div class="task">
+
+            <h3>{{ loop.index }}. {{ task.title }}</h3>
+
+            <p>Deadline: {{ task.deadline }}</p>
+
+            <p>Priority Score: <strong>{{ task.priority_score }}</strong></p>
+
+            <p>
+                Required Hours: {{ task.required_hours }}
+                <br>
+                Allocated Hours: {{ task.allocated_hours }}
+            </p>
+
+            {% if task.warning %}
+                <p class="warning">
+                    More study time is needed for this task.
+                </p>
+            {% else %}
+                <p class="success">Allocated study time is sufficient.</p>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+
+        <h3>Remaining Study Hours: {{ "%.2f"|format(remaining_hours) }}</h3>
+
+    </div>
+
+    {% elif request.method == "POST" %}
+        <div class="card">
+            <h3>No schedule could be generated.</h3>
+            <p>Check that you have pending tasks in My Tasks.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
